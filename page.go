@@ -13,7 +13,7 @@ func Page(items []QueueItem, cursor string, limit int) ([]QueueItem, string, err
 			}
 		}
 		if !found {
-			start = 0
+			return nil, "", ErrInvalidCursor
 		}
 	}
 	if limit <= 0 {
