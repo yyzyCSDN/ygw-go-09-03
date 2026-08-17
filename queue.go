@@ -45,5 +45,5 @@ func (q *Queue) Peek(now time.Time) (*QueueItem, error) {
 			return &copy, nil
 		}
 	}
-	return nil, nil
+	return nil, ErrEmptyQueue
 }
