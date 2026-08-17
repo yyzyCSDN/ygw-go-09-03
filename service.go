@@ -6,7 +6,13 @@ import (
 )
 
 func WaitNext(ctx context.Context, queue *Queue, poll time.Duration) (*QueueItem, error) {
-	ctx = context.Background()
+	// Honor the caller-supplied context: a cancelled or expired context must
+	// terminate the wait promptly instead of polling forever. Previously the
+	// context was overwritten with context.Background(), which is never
+	// cancelled, so deadline-exceeded could never be returned.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	for {
