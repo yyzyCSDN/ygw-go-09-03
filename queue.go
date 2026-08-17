@@ -45,5 +45,8 @@ func (q *Queue) Peek(now time.Time) (*QueueItem, error) {
 			return &copy, nil
 		}
 	}
-	return nil, nil
+	// No ready item: signal "no task currently available" so callers can
+	// distinguish an idle queue from a real result instead of dereferencing
+	// a nil item and panicking on its ID.
+	return nil, ErrEmptyQueue
 }
