@@ -1,0 +1,28 @@
+package priorityview
+
+import "time"
+
+func EnqueueBatch(queue *Queue, items []QueueItem) error {
+	queue.mu.Lock()
+	defer queue.mu.Unlock()
+	seen := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		if !item.Valid() {
+			return ErrInvalidItem
+		}
+		if _, exists := queue.items[item.ID]; exists {
+			return ErrDuplicateItem
+		}
+		if _, duplicate := seen[item.ID]; duplicate {
+			return ErrDuplicateItem
+		}
+		seen[item.ID] = struct{}{}
+	}
+	for _, item := range items {
+		if item.EnqueuedAt.IsZero() {
+			item.EnqueuedAt = time.Now()
+		}
+		queue.items[item.ID] = item
+	}
+	return nil
+}
