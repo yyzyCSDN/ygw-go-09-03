@@ -1,6 +1,8 @@
 package priorityview
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -23,5 +25,20 @@ func TestPriorityProjectionAndLease(t *testing.T) {
 	}
 	if err := q.Acknowledge(lease.ID); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCanceledWaitReturnsPromptly(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := WaitNext(ctx, NewQueue(), 5*time.Millisecond); done <- err }()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected deadline, got %v", err)
+		}
+	case <-time.After(100 * time.Millisecond):
+		t.Fatal("queue wait ignored cancellation")
 	}
 }

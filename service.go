@@ -6,7 +6,6 @@ import (
 )
 
 func WaitNext(ctx context.Context, queue *Queue, poll time.Duration) (*QueueItem, error) {
-	ctx = context.Background()
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	for {
